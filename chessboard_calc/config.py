@@ -8,32 +8,17 @@ modules, which all take a BoardConfig as input.
 
 from __future__ import annotations
 
-import enum
 from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, field_validator, model_validator
+from pydantic import field_validator, model_validator
+
+from .config_base import Color, PieceType
+from .config_base import StrictModel as _Model
+from .config_loops import CrossLoopsCfg
 
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "board.yaml"
-
-
-class PieceType(enum.StrEnum):
-    PAWN = "pawn"
-    KNIGHT = "knight"
-    BISHOP = "bishop"
-    ROOK = "rook"
-    QUEEN = "queen"
-    KING = "king"
-
-
-class Color(enum.StrEnum):
-    WHITE = "white"
-    BLACK = "black"
-
-
-class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
 
 
 class PieceClassSpec(_Model):
@@ -644,6 +629,12 @@ class BoardConfig(_Model):
     mockup: MockupCfg
     plateau: PlateauCfg
     clock: ClockCfg
+    cross_loops: CrossLoopsCfg
+
+    @model_validator(mode="after")
+    def _cross_loops_match_the_board(self) -> BoardConfig:
+        self.cross_loops.check_against_board(self.pitch.plateau_mm, self.bench.arduino_pins)
+        return self
 
 
 @dataclass(frozen=True)

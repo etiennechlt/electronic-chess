@@ -28,6 +28,32 @@ Modèles paramétriques pilotés par `config/board.yaml`. Construction :
 Le rendu (`render_stl.py`) est un rasteriseur à tampon de profondeur
 en numpy : occlusions exactes, sans OpenGL.
 
+## Pièces de l'essai des boucles (ADR 0011)
+
+`loop_rig.py` décrit les trois pièces imprimées de
+l'[essai des boucles](../measurements/essai-boucles.md) et les fait
+construire par SolidCraft, sans ouvrir sa fenêtre :
+
+```bash
+.venv/bin/python mechanical/loop_rig.py      # loop-rig/ et docs/images/loop-rig-parts.png (~5 s)
+```
+
+- `jig-base` et `jig-lid` : gabarit de bobinage. Le noyau donne le
+  diamètre intérieur du disque, sa butée dans l'autre moitié la hauteur
+  de l'enroulement. Trois fenêtres laissent passer le début du fil, la
+  colle, puis de quoi pousser le disque dehors. Vis M3 x 30, écrou noyé.
+- `test-base` : socle de la taille d'un pion, dont le fond place le disque
+  à la hauteur qu'il aura dans une vraie pièce. Quatre encoches marquent
+  ses axes.
+
+`loop-rig/` contient les STL à imprimer, les STEP, et `loop-rig.sc`, le
+modèle à ouvrir dans SolidCraft : chaque cote y porte un nom. Tout vient de
+`cross_loops` et `gap` dans le yaml, et
+`tests/test_loop_printed_parts.py` échoue si les fichiers ne suivent plus.
+Pour dessiner l'image sur la puce graphique Intel, placer
+`VK_DRIVER_FILES=/usr/share/vulkan/icd.d/intel_icd.json` devant la
+commande.
+
 ## Pièces de la maquette 2 x 2 (référence)
 
 - `puck-<classe>-black` : pucks de test des 4 résonateurs bas de bande

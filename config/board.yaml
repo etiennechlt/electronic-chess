@@ -424,3 +424,78 @@ clock:                         # separate rocker chess clock, BLE to the board (
   encoder: { knob_d_mm: 14.0, x_mm: 104.0, up_slope_mm: 12.0 }
   buzzer_grille: { holes: [3, 3], pitch_mm: 5.0, hole_d_mm: 2.0, origin_mm: [12.0, 8.0] }
   usb_c_slot_mm: [9.2, 3.6]
+
+cross_loops:                   # row loops send, column loops listen (ADR 0011)
+  # ON TRIAL until measurements/essai-boucles.md passes; the sections above
+  # still describe the quadrant board. Values both designs share are not
+  # repeated: pitch.plateau_mm, gap (wood, felt, board thickness),
+  # pieces.classes.cap_nF, resonator (inductance, enamel), mcu.sysclk_mhz
+  # and bench.arduino_pins. The Q of a disc is computed from its winding.
+  loop:
+    turns: 4
+    turn_pitch_mm: 0.5         # printed turns; hand-wound ones simply touch
+    mean_width_mm: 34.0        # best margin between a weak piece and an empty square
+    edge_clearance_mm: 0.5     # copper to the edge of a tile
+    tile_squares: 4            # a loop crosses two tiles
+  disc:                        # one winding for the twelve classes
+    turns: 58
+    spare_turns: 2             # wound on top, then removed one by one to tune
+    wire_mm: 0.20              # thicker wire halves the Q: eddy currents
+    core_d_mm: 8.0
+    outer_d_mm: 16.0           # a larger disc lets close pieces silence each other
+    height_mm: 1.0             # slot of the winding jig, four turns side by side
+    base_floor_mm: 0.8         # printed plastic under the winding
+  base_d_mm: { pawn: 28.0, knight: 31.0, bishop: 31.0, rook: 34.0, queen: 36.0, king: 38.0 }
+  scan:
+    burst_cycles: 4            # periods of the class frequency
+    blanking_us: 8.0           # the loops go quiet before listening starts
+    listen_us: 100.0
+    settle_us: 1000.0          # the last ringdown is gone before the next burst
+    converters: 2              # in a STM32G431, so columns listened to at once
+    adc_clock_div: 4           # converter clock locked to the core clock
+    adc_cycles_per_sample: 19  # 6.5 + 12.5: a slow converter input needs them
+    presence_threshold: 0.25   # share of the same piece centred on its square
+    tuning_tol_pct: 1.5        # own frequency of a disc against its class
+    offset_span_pct: 3.0       # own frequencies searched around the class
+    offset_steps: 13
+    window_decay_ratio: 0.6    # listening weight against the reference ringdown
+  tolerances:                  # defects drawn by the simulations
+    gain_pct: 5.0
+    lift_mm: 1.0
+    noise_pct: 2.0             # of a centred piece, as the converter alone gives
+    q_spread_pct: 20.0         # around the Q computed from the winding
+    lean_max_mm: 10.0          # off centre, never beyond the edge of the square
+  rig:                         # hand-wound corner a1 to c3, no printed board
+    squares: 3
+    support_mm: 2.0            # cardboard between row and column loops
+    placing_mm: 2.0            # how far from its mark a hand lays a disc
+    row_pins: [D7, D8, D2]     # timer outputs, one per row
+    column_pins: [A1, A3, D11] # converter inputs that also reach an op-amp
+    console_baud: 921600
+    driver: { part: TC4427ACPA, v: 5.0, r_out_ohm: 15.0, r_series_ohm: 22.0 }
+    input:                     # rest_v leaves room for an op-amp gain of 8;
+                               # adc_vref_v is 3.25 on a Nucleo as delivered (jumper
+                               # JP8), 1.5 % on millivolts, nothing on the checks
+      { r_ohm: 100.0, c_nF: 1.0, rest_v: 0.3, noise_mv: 0.5, adc_vref_v: 3.3, adc_bits: 12 }
+    wiring:                    # breadboard parts the simulation does not need
+      series_w: 1.0            # r_series_ohm outlives a program stuck during a burst
+      pulldown_ohm: 10000.0    # the drivers stay off until the program runs
+      rest_divider_ohm: [10000.0, 1000.0] # from adc_vref_v down to rest_v, then to ground
+      decoupling_nF: 100.0
+      bulk_uF: 10.0
+    discs:
+      - { piece: pawn, color: black, count: 4 }
+      - { piece: pawn, color: white, count: 1 }
+      - { piece: knight, color: white, count: 1 }
+      - { piece: king, color: white, count: 1 }
+  acceptance:                  # pass marks of the loop test, checks B0 to B6
+    quality_min: 19.0          # B0, Q of every disc alone on b2; boards misread from 18 down
+    readings: 100              # B1 and B6, scans per class and per situation
+    reference_readings: 40     # scans averaged into each reference: leakage shows at snr_min_db
+    averaged: 10               # scans averaged into each reading of B2 to B5
+    snr_min_db: 20.0           # B1
+    lean_mm: 10.0              # B2 to B5, distance off centre
+    piece_min: 0.70            # B1 to B4, share of the centred disc; 24 mm discs read less
+    empty_max: 0.10            # B3
+    placements: 20             # B5
+    cell_shift_max_hz: 1000.0  # B6

@@ -1,6 +1,6 @@
 # ADR 0007. Extraction de fréquence : FFT et capture de période
 
-Statut : ouverte, les deux voies implémentées et comparées sur maquette.
+Statut : tranchée par l'ADR 0011 en faveur de la voie A, sous réserve de l'essai des boucles ; les deux voies restent implémentées dans le firmware de maquette.
 
 ## Contexte
 

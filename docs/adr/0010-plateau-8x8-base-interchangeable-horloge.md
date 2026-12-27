@@ -1,8 +1,9 @@
 # ADR 0010. Plateau 8 x 8 direct en quadrants, base interchangeable, horloge à bascule
 
-Date : 2026-09-02. Statut : acceptée. Cotes et références alignées le
-07/09/2026 sur `config/board.yaml` (bande de frontal et bordure de
-bois de 20 mm, deux ADG1607, nappe FPC 16 broches).
+Date : 2026-09-02. Statut : remplacée par l'ADR 0011, sous réserve de
+l'essai des boucles ; le pas de 50 mm est maintenu. Cotes et références
+alignées le 07/09/2026 sur `config/board.yaml` (bande de frontal et
+bordure de bois de 20 mm, deux ADG1607, nappe FPC 16 broches).
 
 ## Contexte
 

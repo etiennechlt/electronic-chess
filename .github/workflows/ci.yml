@@ -37,6 +37,12 @@ jobs:
         run: make -C firmware/board
       - name: Build brain firmware, Nucleo bench variant
         run: make -C firmware/board NUCLEO=1
+      - name: Build loop rig firmware, both Nucleo variants
+        run: |
+          make -C firmware/loops
+          make -C firmware/loops MCU=STM32G474xx
+      - name: Host test of the loop rig console
+        run: make -C firmware/loops test
       - name: Host test of the clock logic
         run: |
           cc -Wall -Wextra -Werror -Ifirmware/esp32/clock/main \

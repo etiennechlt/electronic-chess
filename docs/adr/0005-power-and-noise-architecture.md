@@ -1,6 +1,6 @@
 # ADR 0005. Architecture d'alimentation et plan anti-bruit
 
-Statut : acceptée.
+Statut : acceptée, amendée par l'ADR 0011, sous réserve de l'essai des boucles (une seule cellule, ni Raspberry Pi ni moteurs).
 
 ## Contexte
 

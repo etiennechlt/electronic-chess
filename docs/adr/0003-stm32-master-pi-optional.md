@@ -1,6 +1,6 @@
 # ADR 0003. STM32 maître, Raspberry Pi optionnel
 
-Statut : acceptée.
+Statut : acceptée, amendée par l'ADR 0011, sous réserve de l'essai des boucles (STM32 et ESP32, plus de Raspberry Pi).
 
 ## Contexte
 

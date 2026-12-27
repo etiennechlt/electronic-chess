@@ -1,6 +1,6 @@
 # ADR 0002. Aimant de pièce en ferrite dure, jamais en néodyme
 
-Statut : acceptée.
+Statut : sans objet depuis l'ADR 0011, sous réserve de l'essai des boucles (les pièces n'ont plus d'aimant).
 
 ## Contexte
 

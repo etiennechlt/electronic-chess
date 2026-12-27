@@ -250,6 +250,34 @@ make pins    # régénère src/board_pins.h depuis config/board.yaml
 make         # build/mockup.elf
 ```
 
+Montage de l'[essai des boucles](../../measurements/essai-boucles.md) :
+
+```bash
+cd firmware/loops
+make config   # régénère src/rig_config.h, avec le .venv de la racine s'il existe
+make          # build/loops.bin
+```
+
+Son schéma de câblage, `hardware/loop-rig/` et
+`docs/images/loop-rig.svg`, se redessine avec KiCad installé :
+
+```bash
+.venv/bin/python tools/loopwiring.py
+```
+
+Ses pièces imprimées, `mechanical/loop-rig/` et
+`docs/images/loop-rig-parts.png`, se reconstruisent avec SolidCraft
+installé, après toute édition de `cross_loops.disc`, `cross_loops.base_d_mm`
+ou `gap` :
+
+```bash
+.venv/bin/python mechanical/loop_rig.py
+```
+
+`rig_config.h` est commité lui aussi : refaire `make config` après toute
+édition de `cross_loops`, `pieces` ou `mcu` dans le yaml ;
+`tests/test_loop_firmware.py` échoue tant qu'il ne correspond pas.
+
 `board_pins.h` est commité : refaire `make pins` après toute édition
 de `plateau.brain.mcu_pins`, `plateau.quadrant`, `bench` ou
 `mockup.coil_board.leds` dans le yaml ; `tests/test_firmware_pins.py`
@@ -267,6 +295,7 @@ de `plateau.brain.mcu_pins`, `plateau.quadrant`, `bench` ou
 | Gerbers quadrant 2 x 2 | `hardware/quadrant-2x2/quadrant-2x2-gerbers.zip` |
 | BOM et placements JLC | `hardware/mockup-2x2/analog-board/jlc-*.csv` |
 | STL/STEP, vue 3D interactive | `mechanical/exports/` |
+| Pièces imprimées de l'essai des boucles | `mechanical/loop-rig/` |
 | Images du README | `docs/images/` |
 
 Règle d'or : ne jamais éditer un fichier généré ; modifier

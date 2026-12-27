@@ -28,8 +28,8 @@ Ces règles s'appliquent à toute contribution, humaine ou assistée.
   Les grandeurs dérivées sont calculées par `chessboard_calc` et
   épinglées par les tests ; ne jamais dupliquer un nombre entre le
   yaml, le code, la doc ou les générateurs.
-- Le pas de case `p` (40 ou 50 mm) est ouvert : tout doit rester
-  paramétrique sur `p`.
+- Le pas de case `p` est figé à 50 mm (ADR 0010, maintenu par l'ADR
+  0011) ; le code reste paramétrique sur `p`.
 
 ## Méthode de travail
 
@@ -37,7 +37,9 @@ Ces règles s'appliquent à toute contribution, humaine ou assistée.
   interfaces, attendre l'accord, puis implémenter.
 - Livrer des fichiers complets, jamais des extraits à recoller.
 - Avant tout push : `ruff check .` puis `pytest`. Le test de couloir
-  (`tests/test_corridor.py`) est le garde-fou bloquant de la CI.
+  (`tests/test_corridor.py`) ne protégeait que le chariot, abandonné par
+  l'ADR 0011 : il reste dans la suite jusqu'à l'entrée des nouveaux
+  socles dans `config/board.yaml`, puis disparaît avec les anciens.
 
 ## Skills
 

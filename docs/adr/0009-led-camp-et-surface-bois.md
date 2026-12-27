@@ -1,6 +1,6 @@
 # 0009. LED de camp par case et surface en bois
 
-Date : 2026-09-01. Statut : accepté.
+Date : 2026-09-01. Statut : accepté pour le bois ; les LED de camp sont remplacées par l'ADR 0011, sous réserve de l'essai des boucles.
 
 ## Contexte
 
