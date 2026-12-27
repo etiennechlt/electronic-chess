@@ -24,6 +24,7 @@ et lots compris, décrit l'ancien plateau** et ne se commande pas.
 | Séance guidée et verdicts | `measurements/loops.py`, répétition `run --simulate` réussie |
 | Modèle | `chessboard_calc` (`crossloops`, `looprig`, `loopfield`, `winding`) ; valeurs dans la section `cross_loops` du yaml |
 | Câblage et pièces imprimées | [`hardware/loop-rig`](../../hardware/loop-rig/README.md) et [`mechanical/loop-rig`](../../mechanical/README.md), rien d'imprimé |
+| Montage en 3D | [images dans le plan](../../measurements/essai-boucles.md), dont la platine d'essai à recopier trou par trou ; rien de câblé |
 | Achats | rien de commandé à cette date |
 
 **Rien n'a encore été mesuré sur du matériel réel.**

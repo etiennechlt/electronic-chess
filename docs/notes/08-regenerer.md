@@ -274,6 +274,15 @@ ou `gap` :
 .venv/bin/python mechanical/loop_rig.py
 ```
 
+Le montage en 3D, `mechanical/loop-rig/loop-rig-assembled.sc`, et les trois
+images `docs/images/loop-rig-*.jpg` du plan d'essai se refont de même, avec
+une puce graphique, dès que `tests/test_loop_rig_view.py` échoue : une
+édition du yaml a changé ce qu'ils montrent.
+
+```bash
+.venv/bin/python mechanical/loop_rig_view.py
+```
+
 `rig_config.h` est commité lui aussi : refaire `make config` après toute
 édition de `cross_loops`, `pieces` ou `mcu` dans le yaml ;
 `tests/test_loop_firmware.py` échoue tant qu'il ne correspond pas.
@@ -295,7 +304,7 @@ de `plateau.brain.mcu_pins`, `plateau.quadrant`, `bench` ou
 | Gerbers quadrant 2 x 2 | `hardware/quadrant-2x2/quadrant-2x2-gerbers.zip` |
 | BOM et placements JLC | `hardware/mockup-2x2/analog-board/jlc-*.csv` |
 | STL/STEP, vue 3D interactive | `mechanical/exports/` |
-| Pièces imprimées de l'essai des boucles | `mechanical/loop-rig/` |
+| Pièces imprimées et montage 3D de l'essai des boucles | `mechanical/loop-rig/` |
 | Images du README | `docs/images/` |
 
 Règle d'or : ne jamais éditer un fichier généré ; modifier

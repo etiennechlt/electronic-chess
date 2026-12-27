@@ -7,6 +7,11 @@ avec six boucles et sept disques bobinés à la main, lus par une carte de
 mesure du commerce. Aucune carte n'est dessinée ni commandée avant son
 verdict.
 
+![Le montage sur sa table : le carton et ses six boucles, le contreplaqué et quatre pions d'essai, puis devant la platine d'essai et la carte de mesure](../docs/images/loop-rig-assembled.jpg)
+
+Le montage terminé, à l'échelle. Le même modèle s'ouvre en 3D dans
+SolidCraft : `mechanical/loop-rig/loop-rig-assembled.sc`.
+
 ## 1. Valeurs essayées
 
 Elles viennent de `config/board.yaml`, section `cross_loops`, marquée « à
@@ -43,11 +48,11 @@ panier.
 | Condensateurs des disques, C0G 5 %, 50 V, format 1206 ou à fils | 12 nF (5), 3,9 nF (2), 3,3 nF (2), 1,5 nF (2) | 11 | 4 à 8 EUR | estimé |
 | Résistances | 22 ohms 1 W (3), 100 ohms (3), 10 kohms (4), 1 kohm (1) | 11 | 2 EUR | estimé |
 | Condensateurs du montage | à fils : 1 nF C0G (3), 100 nF (3), 10 µF électrolytique (2) | 8 | 2 EUR | estimé |
-| Platine d'essai | fils de liaison, 12 broches mâles | 1 lot | 7 EUR | estimé |
+| Platine d'essai | 830 points, 9 fils mâle-mâle de 20 cm, un jeu de fils courts rigides, 12 broches mâles | 1 lot | 10 à 13 EUR | estimé |
 | Carton rigide de 2 mm, 400 x 400 mm, et contreplaqué de 3 mm, 200 x 200 mm | | 1 lot | 6 EUR | estimé |
 | Gabarit de bobinage et socles d'essai imprimés ; vis M3 x 30 et son écrou | `mechanical/loop-rig/` | 1 lot | 2 EUR | estimé |
 
-Total : **52 à 61 EUR hors ports**, ou 37 à 46 EUR si la platine, les
+Total : **55 à 67 EUR hors ports**, ou 37 à 46 EUR si la platine, les
 fils, le carton, le bois et de quoi imprimer sont déjà à l'atelier.
 
 - **Carte de mesure.** La Nucleo-G474RE prévue au départ est en rupture
@@ -58,14 +63,23 @@ fils, le carton, le bois et de quoi imprimer sont déjà à l'atelier.
 - **Ports.** DigiKey livre gratuitement à partir de 50 EUR et facture
   18 EUR en dessous : grouper tout ce qui n'est pas le fil. Le port d'E44
   n'a pas été trouvé, il se lit au panier.
-- **Fil.** L'essai en consomme environ 46 m, raccords et trois bobines
+- **Fil.** L'essai en consomme environ 48 m, raccords et trois bobines
   d'entraînement compris. La même bobine suffit ensuite aux 27 disques
   restants. Le 26/12/2026, E44 l'annonce en réapprovisionnement : tout fil
   émaillé soudable de 0,2 mm convient.
+- **Résistances de 22 ohms.** Prendre des pattes de 0,7 mm au plus. Celles
+  de 0,8 mm, courantes pour 1 W, forcent les contacts de la platine. La
+  Yageo FMP100JR-52-22R, à pattes de 0,55 mm, convient.
+- **Fils courts.** 13 fils de 5 à 46 mm, pris dans un jeu tout fait ou
+  coupés dans du fil à âme pleine de 0,5 à 0,6 mm, comme celui d'un câble
+  réseau rigide. Ne pas les remplacer par des fils de 20 cm : ceux des
+  étages de commande portent les impulsions.
 
 ## 3. Fabrication
 
 ### Boucles
+
+![Les couches écartées, de haut en bas : disques dans leur socle, contreplaqué, boucles de rangée, carton, boucles de colonne](../docs/images/loop-rig-layers.jpg)
 
 1. Tracer les cases de 50 mm sur le carton, a1 dans un coin.
 2. Sur le dessus, bobiner les boucles des rangées 1, 2 et 3 : quatre
@@ -73,12 +87,13 @@ fils, le carton, le bois et de quoi imprimer sont déjà à l'atelier.
    longueur du carton. Fixer au ruban adhésif.
 3. Sur le dessous, faire de même pour les colonnes a, b et c.
 4. Tourner toujours dans le même sens, vu du dessus, et repérer le début
-   de chaque fil : une boucle inversée change le signe lu. Laisser 30 cm
-   à chaque bout, torsadés deux à deux.
+   de chaque fil : une boucle inversée change le signe lu. Laisser 40 cm
+   à chaque bout, torsadés deux à deux. Les bouts des rangées sortent à
+   droite du carton, ceux des colonnes devant, du côté de la rangée 1.
 5. Étamer chaque bout au fer bien chaud, jusqu'à ce que l'émail parte, et
    y souder une broche mâle. Nu, le fil est trop fin pour tenir dans la
    platine d'essai, et son émail isole.
-6. Contrôler à l'ohmmètre, d'une broche à l'autre : environ 2,2 ohms par
+6. Contrôler à l'ohmmètre, d'une broche à l'autre : environ 2,3 ohms par
    boucle, aucun contact entre deux boucles.
 
 ### Pièces imprimées
@@ -136,7 +151,9 @@ le moins.
 Installer le montage sur une table en bois ou en plastique, à plus de
 5 cm de tout métal : plateau, piètement, tiroir. Le métal étouffe les
 boucles. Calculé pour une tôle sous le carton, il ne laisse que 24 % du
-signal à 5 mm, 50 % à 10 mm, 77 % à 20 mm et 95 % à 50 mm.
+signal à 5 mm, 50 % à 10 mm, 77 % à 20 mm et 95 % à 50 mm. La platine
+d'essai et la carte de mesure en contiennent aussi : les poser devant le
+carton, à la même distance.
 
 Poser le contreplaqué à plat sur les boucles de rangée, au-dessus des
 neuf cases, et y reporter le tracé, avec les deux axes de chaque case. Sur
@@ -169,11 +186,33 @@ fil par fil :
   pendant une salve. Celles de 10 kohms gardent les étages éteints tant
   que le programme ne tourne pas.
 - Un condensateur électrolytique a un sens : le côté + va vers 5V pour
-  l'un, vers le point de repos pour l'autre.
+  l'un, vers le point de repos pour l'autre. La bande imprimée sur son
+  corps marque l'autre côté, celui de la masse.
 - Les trois broches d'écoute sont aussi des entrées des amplificateurs
   internes du microcontrôleur. Si le signal est trop faible, un gain
   s'active par logiciel, sans rien acheter : c'est la raison du point de
   repos à 0,3 V.
+
+Une disposition qui donne ce circuit, à recopier trou par trou :
+
+![La platine d'essai vue de dessus : chaque pièce avec son repère et sa valeur, chaque fil avec la broche de la carte de mesure où il va](../docs/images/loop-rig-breadboard.jpg)
+
+Les repères sont ceux du schéma. `tests/test_loop_breadboard.py` suit le
+métal sous chaque trou et vérifie que le circuit obtenu est bien le sien.
+
+- Compter les colonnes et suivre les signes des rails. Les lettres, elles,
+  changent de sens d'une marque de platine à l'autre.
+- Ne pas relier les deux rails + : celui de devant porte le 5 V, celui du
+  fond le point de repos.
+- Fils courts : noir pour la masse, rouge pour le 5 V, jaune pour le point
+  de repos. Les deux noirs des colonnes 30 à 34 réunissent les moitiés
+  des rails de masse, coupés sur certaines platines. Ailleurs, ils sont
+  inutiles mais sans danger.
+- La broche 1 de chaque TC4427 est en bas à gauche, marquée d'un point
+  blanc sur l'image. Sur la puce, c'est un petit rond moulé, ou l'encoche
+  du même bout.
+- Les deux bouts d'une boucle sont voisins : la fin sur le rail, le début
+  à côté, dans les trous.
 
 ## 4. Programmes de mesure
 
@@ -386,6 +425,10 @@ peu, toutes deux en B4 : un échec isolé se confirme (section 7).
   [DigiKey](https://www.digikey.it/en/products/detail/microchip-technology/TC4427ACPA/418665)
   (1,51 EUR HT pièce),
   [fiche technique](https://ww1.microchip.com/downloads/en/DeviceDoc/20001422G.pdf).
+- Pattes de 0,4 à 0,7 mm pour une
+  [platine d'essai](https://static.rapidonline.com/pdf/65-4236_v1.pdf) ;
+  pattes de la résistance
+  [FMP100](https://www.yageogroup.com/component-documentation/download/specsheet/FMP100JR-52-100R).
 - Fil émaillé :
   [E44](https://www.e44.com/alimentations/alimentations-tous-types/transformateurs/bobinage/fil-cuivre-emaille/).
 - Ports DigiKey :

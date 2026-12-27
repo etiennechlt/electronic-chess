@@ -10,3 +10,6 @@ fabriquer, donc pas de fichier de circuit imprimé.
 redessiner. `tests/test_loopwiring.py` vérifie que KiCad y relit
 exactement le circuit du yaml, sans erreur électrique, et que la liste
 d'achats du plan d'essai le couvre.
+
+Pour câbler, suivre la [vue de la platine](../../docs/images/loop-rig-breadboard.jpg) :
+le même circuit, trou par trou.

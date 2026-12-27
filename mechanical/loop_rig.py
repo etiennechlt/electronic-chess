@@ -12,8 +12,6 @@ from __future__ import annotations
 
 import json
 import math
-import shutil
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -21,14 +19,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from common import FIT_TIGHT, M3_CLEAR, M3_NUT_FLAT, M3_NUT_H, WALL_MIN, load
+from solidcraft_cli import solidcraft, step
 
 from chessboard_calc.config import BoardConfig, PieceType
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = Path(__file__).resolve().parent / "loop-rig"
 PICTURE = ROOT / "docs" / "images" / "loop-rig-parts.png"
-CLI = "solidcraft-cli"
-TIMEOUT_S = 120
 
 JIG_BASE, JIG_LID, TEST_BASE = BODIES = ("jig-base", "jig-lid", "test-base")
 
@@ -84,15 +81,11 @@ def part_parameters(cfg: BoardConfig) -> dict[str, float]:
     }
 
 
-def _step(command: str, **params: object) -> dict:
-    return {"command": command, "params": params}
-
-
 def _cylinder(
     name: str, diameter: str, height: str, base: Sequence, body: str, operation: str = "cut"
 ) -> dict:
     owner = {"body_name": body} if operation == "new" else {"targets": [body]}
-    return _step(
+    return step(
         "solid.cylinder", name=name, diameter=diameter, height=height,
         base=list(base), operation=operation, **owner,
     )
@@ -104,11 +97,11 @@ def _slots(
     """One box cut out of `body`, repeated around the vertical at `axis_x`."""
     length, width, height = size
     return [
-        _step(
+        step(
             "solid.box", name=name, length=length, width=width, height=height,
             corner=list(corner), operation="cut", targets=[body],
         ),
-        _step(
+        step(
             "solid.pattern.circular", name=f"{name}s", features=[name], count=count,
             axis={"origin": [axis_x, 0, 0], "dir": [0, 0, 1]},
         ),
@@ -135,14 +128,14 @@ def _jig_lid_steps() -> list[dict]:
         _cylinder("LidFlange", "flange_d", "lid_t", (here, 0, 0), JIG_LID, "new"),
         _cylinder("LidSeat", "seat_d", "seat", (here, 0, "lid_t - seat"), JIG_LID),
         _cylinder("LidScrew", "screw_d", "lid_t", (here, 0, 0), JIG_LID),
-        _step("sketch.create", name="NutOutline", plane="XY"),
+        step("sketch.create", name="NutOutline", plane="XY"),
         # Turned so that flats face the windows: more plastic between them.
-        _step(
+        step(
             "sketch.polygon.circumscribed", center=[here, "0 mm"], diameter="nut_af", sides=6,
             angle=0,
         ),
-        _step("sketch.finish"),
-        _step(
+        step("sketch.finish"),
+        step(
             "solid.extrude", name="Nut", distance="nut_h", operation="cut", targets=[JIG_LID]
         ),
         *_slots(
@@ -167,33 +160,16 @@ def _test_base_steps() -> list[dict]:
 def design_script(cfg: BoardConfig) -> dict:
     """The three parts as a SolidCraft command script."""
     parameters = [
-        _step("parameters.add", name=name, expression=f"{value:.6g} mm")
+        step("parameters.add", name=name, expression=f"{value:.6g} mm")
         for name, value in part_parameters(cfg).items()
     ]
     steps = [*parameters, *_jig_base_steps(), *_jig_lid_steps(), *_test_base_steps()]
     return {"commands": steps}
 
 
-def _solidcraft(*arguments: str, script: dict | None = None) -> str:
-    """Run SolidCraft without its window; its error message if it refuses."""
-    if shutil.which(CLI) is None:
-        raise RuntimeError(f"{CLI} not found: install SolidCraft to build the printed parts")
-    try:
-        done = subprocess.run(
-            [CLI, *arguments],
-            input=None if script is None else json.dumps(script),
-            capture_output=True, text=True, timeout=TIMEOUT_S, check=False,
-        )
-    except subprocess.TimeoutExpired as error:
-        raise RuntimeError(f"no answer from SolidCraft in {TIMEOUT_S} s") from error
-    if done.returncode != 0:
-        raise RuntimeError(f"SolidCraft failed: {done.stderr.strip() or done.stdout.strip()}")
-    return done.stdout
-
-
 def evaluate(cfg: BoardConfig) -> dict[str, dict]:
     """Build the parts in memory and measure them, by name."""
-    report = json.loads(_solidcraft("run", "-", script=design_script(cfg)))
+    report = json.loads(solidcraft("run", "-", script=design_script(cfg)))
     return {body["name"]: body for body in report["bodies"]}
 
 
@@ -203,12 +179,12 @@ def build(cfg: BoardConfig, folder: Path = FOLDER) -> list[Path]:
     options = {"stl": STL_OPTIONS, "step": {}}
     files = {folder / f"{name}.{kind}": name for name in BODIES for kind in options}
     exports = [
-        _step("file.export", path=str(path), bodies=[name], **options[path.suffix[1:]])
+        step("file.export", path=str(path), bodies=[name], **options[path.suffix[1:]])
         for path, name in files.items()
     ]
     design = folder / "loop-rig.sc"
     script = {"commands": [*design_script(cfg)["commands"], *exports]}
-    _solidcraft("run", "-", "--save", str(design), "--quiet", script=script)
+    solidcraft("run", "-", "--save", str(design), "--quiet", script=script)
     return [*files, design]
 
 
@@ -229,7 +205,7 @@ def _camera(cfg: BoardConfig) -> dict:
 def draw(cfg: BoardConfig, design: Path, picture: Path = PICTURE) -> Path:
     """Picture of the three parts for the test plan."""
     width_px, height_px = PICTURE_PX
-    _solidcraft(
+    solidcraft(
         "snapshot", "--in", str(design), "--out", str(picture),
         "--width", str(width_px), "--height", str(height_px),
         "--camera", json.dumps(_camera(cfg)), "--no-grid", "--no-axes",

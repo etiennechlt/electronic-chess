@@ -544,6 +544,8 @@ Voir [l'état](07-etat-et-reste-a-faire.md).
   schéma de câblage, gabarit et socles à imprimer. Il n'a tourné qu'en
   simulation, le programme de la carte sur une Nucleo virtuelle qui n'est
   pas dans le dépôt.
+- Le montage entier est dessiné en 3D, avec une disposition de la platine
+  d'essai à recopier trou par trou, comparée au schéma par un test.
 - Une erreur corrigée en route : les pertes du premier disque étaient
   sous-estimées de 2,5 à 9 fois. `chessboard_calc/winding.py` les calcule
   désormais spire par spire, et le fil est passé de 0,3 à 0,2 mm.

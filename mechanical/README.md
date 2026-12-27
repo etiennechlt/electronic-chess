@@ -64,6 +64,32 @@ Pour dessiner l'image sur la puce graphique Intel, placer
 `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/intel_icd.json` devant la
 commande.
 
+## Montage de l'essai des boucles, en 3D
+
+`loop_rig_view.py` assemble le montage entier sur sa table et en tire les
+trois images du plan d'essai :
+
+```bash
+.venv/bin/python mechanical/loop_rig_view.py  # loop-rig-assembled.sc et trois images (~2 min)
+```
+
+- `loop_breadboard.py` : le trou de chaque patte sur la platine d'essai.
+  `tests/test_loop_breadboard.py` compare le circuit obtenu au schéma de
+  câblage.
+- `loop_rig_layout.py` : la place de chaque chose sur la table et le chemin
+  des fils.
+- `loop_rig_parts.py` et `loop_rig_nucleo.py` : la platine, les composants
+  et la carte de mesure, aux cotes de leurs fiches techniques.
+- `loop_rig_scene.py` : l'assemblage, et la recherche de pièces qui se
+  traversent.
+- `labelled_view.py` et `solidcraft_cli.py` : images légendées et appels à
+  SolidCraft.
+
+`loop-rig/loop-rig-assembled.sc` ne contient que les étapes du dessin, pour
+rester léger : SolidCraft recalcule les formes à l'ouverture, en une
+vingtaine de secondes. Chaque image porte l'empreinte de ce qu'elle montre,
+et `tests/test_loop_rig_view.py` échoue si le yaml a changé depuis.
+
 ## Pièces de la maquette 2 x 2 (référence)
 
 - `puck-<classe>-black` : pucks de test des 4 résonateurs bas de bande

@@ -17,6 +17,7 @@ _BITS_PER_BYTE = 10  # on a serial link: start, eight bits, stop
 sys.path.insert(0, str(ROOT / "measurements"))
 sys.path.insert(0, str(ROOT / "mechanical"))
 
+from loop_breadboard import BRIDGES, hole_mm, nucleo_wires, strip  # noqa: E402
 from loop_rig import BODIES, part_parameters  # noqa: E402
 from loopchecks import judge, pending  # noqa: E402
 from loopfaults import rewound  # noqa: E402
@@ -108,6 +109,10 @@ def test_loops_are_laid_where_the_yaml_puts_them(cfg, plan):
     assert f"à {_number(margin)} mm des deux bords" in plan
 
 
+def _free_end_m(plan: str) -> float:
+    return int(re.search(r"Laisser (\d+) cm", plan)[1]) / 100.0
+
+
 def _wire_mm2(cfg) -> float:
     return math.pi / 4.0 * cfg.cross_loops.disc.wire_mm**2
 
@@ -117,7 +122,7 @@ def test_the_wire_bought_is_enough_for_the_rig_then_for_the_pieces(cfg, plan):
     spool_m = float(re.search(rf"^\| {wire}, (\d+) m \|", plan, re.M)[1])
     loops_m = rig_loops(cfg).count * 2 * (loop_wire_ohm(cfg) * _wire_mm2(cfg) / RHO_CU_OHM_M / 1e6)
     disc_m = float(disc_winding(cfg).length_m.sum()) + 0.10  # two free ends of 5 cm
-    free_ends_m = 0.30 * 4 * rig_loops(cfg).count  # two per loop, rows then columns
+    free_ends_m = _free_end_m(plan) * 4 * rig_loops(cfg).count  # two per loop, rows then columns
     rig_m = loops_m + free_ends_m + (len(rig_discs(cfg)) + 3) * disc_m
     (quoted,) = re.findall(r"L'essai en consomme environ (\d+) m", plan)
     assert float(quoted) == pytest.approx(rig_m, rel=0.05)
@@ -177,10 +182,43 @@ def test_loop_ends_reach_the_breadboard_on_soldered_pins(cfg, plan):
     assert "broche mâle" in steps and "émail" in steps
 
 
+def test_the_list_has_every_wire_of_the_breadboard(cfg, plan):
+    lot = _table_row(plan, "Platine d'essai", after="## 2.")[0]
+    assert f"{len(nucleo_wires(cfg.cross_loops.rig))} fils mâle-mâle de 20 cm" in lot
+    assert "un jeu de fils courts rigides" in lot
+    lengths = [math.dist(*(hole_mm(hole) for hole in bridge)) for bridge in BRIDGES]
+    assert f"{len(BRIDGES)} fils de {min(lengths):.0f} à {max(lengths):.0f} mm" in plan
+
+
+def test_the_totals_are_the_sums_of_the_list(plan):
+    rows = re.findall(r"^\| ([^|]+) \|.*\| ([\d,]+)(?: à ([\d,]+))? EUR \|", plan, re.M)
+    prices = {name: [float((bound or low).replace(",", ".")) for bound in (low, high)]
+              for name, low, high in rows}
+    assert len(prices) == 9
+    already_there = ("Platine d'essai", "Carton rigide", "Gabarit de bobinage")
+    for told, left_out in (
+        (r"Total : \*\*(\d+) à (\d+) EUR hors ports\*\*", ()),
+        (r"ou (\d+) à (\d+) EUR si la platine", already_there),
+    ):
+        bought = [price for name, price in prices.items() if not name.startswith(left_out)]
+        figures = [float(figure) for figure in re.search(told, plan).groups()]
+        assert figures == pytest.approx([sum(b) for b in zip(*bought, strict=True)], abs=0.51)
+
+
+def test_the_wires_that_join_a_cut_rail_are_where_the_plan_says(plan):
+    joining = [
+        pair for pair in BRIDGES
+        if pair[0][0] in "BT" and pair[0][:2] == pair[1][:2]
+    ]
+    assert all(strip(one) != strip(other) for one, other in joining)
+    columns = [int(hole[2:]) for pair in joining for hole in pair]
+    assert len(joining) == 2
+    assert f"Les deux noirs des colonnes {min(columns)} à {max(columns)}" in plan
+
+
 def test_the_resistance_to_expect_counts_the_free_ends(cfg, plan):
     section_m2 = _wire_mm2(cfg) * 1e-6
-    free_end_m = int(re.search(r"Laisser (\d+) cm", plan)[1]) / 100.0
-    expected = loop_wire_ohm(cfg) + 2.0 * free_end_m * RHO_CU_OHM_M / section_m2
+    expected = loop_wire_ohm(cfg) + 2.0 * _free_end_m(plan) * RHO_CU_OHM_M / section_m2
     quoted = re.search(r"environ ([\d,]+) ohms? par\s+boucle", plan)[1].replace(",", ".")
     assert float(quoted) == pytest.approx(expected, rel=0.1)
 

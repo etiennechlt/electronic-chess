@@ -14,7 +14,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mechanical"))
 
-import loop_rig  # noqa: E402
+import solidcraft_cli  # noqa: E402
 from common import FIT_TIGHT, M3_CLEAR, M3_NUT_FLAT, M3_NUT_H, WALL_MIN  # noqa: E402
 from loop_rig import (  # noqa: E402
     BODIES,
@@ -189,7 +189,7 @@ def test_a_refusal_by_solidcraft_is_reported_in_its_own_words(cfg, tmp_path):
 
 @needs_solidcraft
 def test_a_solidcraft_that_never_answers_is_reported(cfg, monkeypatch):
-    monkeypatch.setattr(loop_rig, "TIMEOUT_S", 0.001)
+    monkeypatch.setattr(solidcraft_cli, "TIMEOUT_S", 0.001)
     with pytest.raises(RuntimeError, match="no answer from SolidCraft"):
         evaluate(cfg)
 
