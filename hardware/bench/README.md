@@ -1,5 +1,12 @@
 # Banc Nucleo : shield d'alimentation et de liaison du quadrant 2 x 2
 
+> **Ne pas commander cette carte : son dessin est en miroir.** Il prend le
+> contour `Arduino_UNO_R3` de KiCad pour une vue de dessus, alors qu'il en
+> est l'image inversée. Montée comme décrit plus bas, la carte ne
+> s'emboîte pas sur la Nucleo : au mieux, une broche reste à 44 mm de son
+> embase. Elle servait le plateau à quadrants, abandonné par
+> l'[ADR 0011](../../docs/adr/0011-boucles-croisees-tuiles-passives.md).
+
 ![Carte de banc](../../docs/images/bench.png)
 
 Les deux faces tracées par KiCad, pours remplis (`tools/plot.py`) :
