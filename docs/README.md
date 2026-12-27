@@ -31,8 +31,12 @@ pas.
   [0001](adr/0001-lc-resonators-for-piece-identification.md) et
   [0007](adr/0007-frequency-extraction-dual-path.md), puis le
   [protocole M1 à M11](../measurements/protocol.md).
+- **Reprendre le projet** : le point de reprise en tête de la
+  [note 07](notes/07-etat-et-reste-a-faire.md), puis
+  l'[essai des boucles](../measurements/essai-boucles.md).
 - **Savoir quoi faire ensuite** : la [note 07](notes/07-etat-et-reste-a-faire.md),
-  feuille de route en deux phases (sans chariot d'abord, chariot ensuite).
+  dont la feuille de route en deux phases (sans chariot d'abord, chariot
+  ensuite) décrit l'ancien plateau.
 - **Acheter les composants du plateau** : la
   [fiche d'approvisionnement du plateau](bom-plateau.md) donne la liste
   des 1 399 composants de quatre quadrants et d'un cerveau, ce qu'ils

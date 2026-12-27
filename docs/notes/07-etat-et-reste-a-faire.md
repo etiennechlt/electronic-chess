@@ -1,8 +1,71 @@
 # 07. État de référence et chemin vers le prototype réel
 
-Dernière mise à jour : 07/09/2026. Ce qui est vrai ici est vérifiable
+Dernière mise à jour : 27/12/2026 (point de reprise ; le reste date du
+07/09/2026 et décrit le plateau en quadrants). Ce qui est vrai ici est vérifiable
 en régénérant ([runbook](08-regenerer.md)) ; les chiffres sont ceux
 imprimés par les builds de référence commités.
+
+## Point de reprise au 27/12/2026 : à lire en premier
+
+**La conception a changé.** L'[ADR 0011](../adr/0011-boucles-croisees-tuiles-passives.md)
+remplace les quadrants par des boucles croisées sur quatre tuiles
+passives et une seule carte active, sans aimants ni chariot, pour un
+coût visé de 150 EUR (plafond 180). Elle ne vaut que si
+l'[essai des boucles](../../measurements/essai-boucles.md), bobiné à la
+main sur neuf cases, réussit. **Tout ce qui suit cette section, phases
+et lots compris, décrit l'ancien plateau** et ne se commande pas.
+
+### Où en est l'essai
+
+| Élément | État |
+|---|---|
+| Plan, achats, critères B0 à B6 | [écrit](../../measurements/essai-boucles.md), chiffres épinglés par les tests |
+| Programme de la Nucleo | [`firmware/loops`](../../firmware/loops/README.md), compile en CI ; jamais chargé sur une vraie carte |
+| Séance guidée et verdicts | `measurements/loops.py`, répétition `run --simulate` réussie |
+| Modèle | `chessboard_calc` (`crossloops`, `looprig`, `loopfield`, `winding`) ; valeurs dans la section `cross_loops` du yaml |
+| Câblage et pièces imprimées | [`hardware/loop-rig`](../../hardware/loop-rig/README.md) et [`mechanical/loop-rig`](../../mechanical/README.md), rien d'imprimé |
+| Achats | rien de commandé à cette date |
+
+**Rien n'a encore été mesuré sur du matériel réel.**
+
+### La suite, dans l'ordre
+
+1. Commander et imprimer (plan, section 2 et suivantes).
+2. À l'arrivée de la Nucleo, avant tout câblage : charger
+   `firmware/loops/build/loops.bin` (non versionné, `make -C
+   firmware/loops` le reconstruit) et vérifier qu'elle répond, comme le
+   décrit la fin du [README du programme](../../firmware/loops/README.md).
+3. Construire les boucles, bobiner **un seul** pion noir et lire son
+   facteur Q avec `loops.py tune black_pawn`. Sous le critère B0, revoir
+   le disque avant de bobiner les six autres. Le roi blanc est le plus
+   faible en simulation : le mesurer ensuite.
+4. Faire la séance complète (`loops.py run`), puis décider selon la
+   section 7 du plan et `rapport.md`. Un rapport signal sur bruit entre
+   20 et 30 dB passe B1 mais ralentit la lecture du plateau : en
+   discuter avant de dessiner la carte principale.
+5. Seulement après la réussite : tuile, carte principale, puis retrait
+   de l'ancienne conception, sur liste exacte et validée. `docs/serie/`
+   et `mechanical/chessboard.sc` se gardent.
+
+### Points à trancher
+
+- **Deux plans d'essai coexistent** : celui-ci, et la maquette Hall +
+  RFID de la [note 25](25-maquette-hall-rfid.md), validée le 12/10/2026
+  avant l'ADR 0011 et fondée sur des aimants que l'ADR 0011 supprime.
+  Proposition, à confirmer : essai des boucles d'abord, maquette Hall
+  seulement s'il échoue.
+- Les points ouverts de l'ADR 0011 : bruit, métal sous le plateau, coût
+  sans devis, liaison entre tuiles, variante d'ESP32.
+
+### Repères git
+
+- `avant-boucles` : dépôt avant ce travail. `plateau-quadrants` : dernier
+  état du plateau en quadrants avant la note 24.
+- Sur le poste de travail seulement : une remise git (« Modifications
+  KiCad locales du 26/12/2026 », où `brain.kicad_pcb` a tous ses
+  composants en double, à ne pas réappliquer sans tri), et deux éléments
+  non commités, `analog-board-gerbers/` et `coil-board/log.txt`, dans
+  `hardware/mockup-2x2/`.
 
 ## Ce qui est fait (phase 0 et phase 1 conception)
 

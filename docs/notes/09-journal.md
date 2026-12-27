@@ -532,3 +532,21 @@ Voir [l'état](07-etat-et-reste-a-faire.md).
   niveau à `RX` en service (0,5 à 1 V crête à crête) met en cause ;
   D16, la variante p = 40, où la boucle L60x3 n'atteint la marge de Q5
   avec aucune étiquette.
+
+## 27/12/2026, les boucles croisées et leur essai (ADR 0011)
+
+- Le coût, le nombre de composants et les incohérences du plateau en
+  quadrants l'ont fait remplacer par des boucles croisées sur tuiles
+  passives ([ADR 0011](../adr/0011-boucles-croisees-tuiles-passives.md)),
+  sous réserve d'un [essai](../../measurements/essai-boucles.md) bobiné à
+  la main. Vocabulaire commun dans [`CONTEXT.md`](../../CONTEXT.md).
+- L'essai est prêt : programme de la Nucleo, séance guidée, modèle,
+  schéma de câblage, gabarit et socles à imprimer. Il n'a tourné qu'en
+  simulation, le programme de la carte sur une Nucleo virtuelle qui n'est
+  pas dans le dépôt.
+- Une erreur corrigée en route : les pertes du premier disque étaient
+  sous-estimées de 2,5 à 9 fois. `chessboard_calc/winding.py` les calcule
+  désormais spire par spire, et le fil est passé de 0,3 à 0,2 mm.
+- Le travail est fusionné avec les films et la maquette Hall + RFID ;
+  suite et points à trancher en tête de la
+  [note 07](07-etat-et-reste-a-faire.md).

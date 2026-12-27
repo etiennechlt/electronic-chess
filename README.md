@@ -1,5 +1,11 @@
 # Échiquier électronique automatique à détection LC
 
+> **Conception en cours de remplacement (27/12/2026).** Ce qui suit décrit
+> le plateau en quadrants. L'[ADR 0011](docs/adr/0011-boucles-croisees-tuiles-passives.md)
+> le remplace par des boucles croisées, sous réserve de
+> l'[essai des boucles](measurements/essai-boucles.md). Pour reprendre le
+> projet : [point de reprise](docs/notes/07-etat-et-reste-a-faire.md).
+
 Échiquier physique qui identifie chaque pièce (type et couleur) par un
 résonateur LC passif logé dans sa base, arbitre les coups (roque,
 prise en passant, promotion incluse), joue contre un moteur d'échecs
