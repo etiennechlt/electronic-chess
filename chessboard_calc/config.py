@@ -259,6 +259,7 @@ class JointCfg(_Model):
 
 class LedsCfg(_Model):
     part: str
+    fitted: bool  # False: a passive board, no LED placed (the simple pilot)
     per_square: int
     corner_inset_mm: float
     light_hole_d_mm: float
@@ -609,6 +610,526 @@ class ClockCfg(_Model):
     usb_c_slot_mm: tuple[float, float]
 
 
+class ThudCfg(_Model):
+    hz: float
+    decay_s: float
+    noise: float
+
+
+class SerieCfg(_Model):
+    """The films: signature sound (each resonator line, transposed into the
+    audible), the set-down thud and how the 3D pieces are drawn."""
+
+    transpose_ratio: float
+    decay_s: float
+    attack_ms: float
+    harmonics: tuple[float, ...]
+    note_s: float
+    scale_step_s: float
+    sample_rate_hz: int
+    piece_height_ratio: dict[PieceType, float]
+    capacitor_mm: tuple[float, float, float]
+    thud: ThudCfg
+
+
+class HallSensorCfg(_Model):
+    part: str
+    mpn: str
+    lcsc: str | None = None
+    package: str
+    height_mm: float
+    supply_v: float
+    sensitivity_mv_per_mt: float
+    quiescent_out_v: float
+    out_range_v: tuple[float, float]
+    i_supply_ma: float
+    i_supply_max_ma: float | None = None
+    power_on_us: float
+    power_on_max_us: float | None = None
+    note: str
+
+    @model_validator(mode="after")
+    def _quiescent_inside_range(self) -> HallSensorCfg:
+        lo, hi = self.out_range_v
+        if not lo < self.quiescent_out_v < hi:
+            raise ValueError("quiescent output must sit inside the output range")
+        if self.sensitivity_mv_per_mt <= 0.0:
+            raise ValueError("sensitivity is the magnitude, positive")
+        if self.i_supply_max_ma is not None and self.i_supply_max_ma < self.i_supply_ma:
+            raise ValueError("maximum supply current below the typical one")
+        if self.power_on_max_us is not None and self.power_on_max_us < self.power_on_us:
+            raise ValueError("maximum power-on time below the typical one")
+        return self
+
+
+class HallLayoutCfg(_Model):
+    die_height_mm: float
+    magnet_above_coil: bool
+    lift_detect_mm: float
+    tilt_budget_mm: float
+    neighbors_worst_case: int
+    admissible_offset_mm: float
+
+
+class HallPresenceCfg(_Model):
+    threshold_fraction: float
+    hysteresis_fraction: float
+    min_lift_margin: float
+    debounce_scans: int
+
+    @model_validator(mode="after")
+    def _fractions(self) -> HallPresenceCfg:
+        if not 0.0 < self.hysteresis_fraction < self.threshold_fraction < 1.0:
+            raise ValueError("need 0 < hysteresis < threshold < 1, as fractions")
+        return self
+
+
+class HallSizeCodingCfg(_Model):
+    thickness_extra_mm: dict[PieceType, float]
+
+    @field_validator("thickness_extra_mm")
+    @classmethod
+    def _non_negative(cls, v: dict[PieceType, float]) -> dict[PieceType, float]:
+        if any(extra < 0.0 for extra in v.values()):
+            raise ValueError("extra thickness is additive, never negative")
+        return v
+
+
+class HallMuxCfg(_Model):
+    part: str
+    mpn: str
+    lcsc: str | None = None
+    channels: int
+    ron_ohm: float
+    c_off_pF: float
+    c_on_pF: float
+    t_settle_us: float
+
+
+class HallGatingCfg(_Model):
+    groups: int
+    fet: str
+
+    @field_validator("groups")
+    @classmethod
+    def _positive(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("at least one supply group")
+        return v
+
+
+class HallEsp32Cfg(_Model):
+    module: str
+    devkit: str
+    adc_bits: int
+    adc_full_scale_mv: float
+    adc_noise_lsb_rms: float
+    adc_sample_us: float
+    samples_per_square: int
+    pins: dict[str, int]
+
+    @model_validator(mode="after")
+    def _pins_unique(self) -> HallEsp32Cfg:
+        gpios = list(self.pins.values())
+        if len(gpios) != len(set(gpios)):
+            raise ValueError("ESP32 GPIO used twice")
+        return self
+
+
+class NfcAntennaCfg(_Model):
+    side_ratio: float
+    turns: int
+    track_mm: float
+    gap_mm: float
+    q_target: float
+
+
+class NfcTagCfg(_Model):
+    part: str
+    order_key: str
+    d_out_mm: float
+    d_in_mm: float
+    turns: int
+    c_in_pF: float
+    height_in_base_mm: float
+
+
+class NfcCfg(_Model):
+    f_hz: float
+    h_min_a_per_m: float
+    h_max_a_per_m: float
+    antenna_current_ma_rms: float
+    antenna: NfcAntennaCfg
+    tag: NfcTagCfg
+    reader_candidates: tuple[str, ...]
+
+
+class MockupBoardOutlineCfg(_Model):
+    strip_mm: float
+    rail_mm: float
+    edge_clearance_mm: float
+    fiducial_edge_mm: float
+    fiducials: int
+    fiducial_d_mm: float
+    fiducial_mask_d_mm: float
+    hole_d_mm: float
+    copper_um: float
+    eps_r: float
+    standoff_mm: float
+
+
+class NfcLoopCfg(_Model):
+    """A square reader loop, concentric turns, side as a fraction of the pitch."""
+
+    side_ratio: float
+    turns: int
+    track_mm: float
+    gap_mm: float
+
+    @model_validator(mode="after")
+    def _sane(self) -> NfcLoopCfg:
+        if not 0.0 < self.side_ratio < 1.0:
+            raise ValueError("loop side_ratio must be within (0, 1)")
+        if self.turns < 1 or min(self.track_mm, self.gap_mm) <= 0.0:
+            raise ValueError("need at least one turn and positive track and gap")
+        return self
+
+
+class ReaderPartCfg(_Model):
+    maker: str
+    mpn: str
+    lcsc: str
+
+
+class MockupReaderCfg(_Model):
+    part: str
+    package: str
+    footprint_square_mm: float
+    by_row: dict[int, ReaderPartCfg]
+    area_mm2: tuple[float, float]
+    r_drive_ohm: float
+    i_tvdd_max_ma: float
+    i_tvdd_accept_ma: float
+    i_idle_ma: float
+    i_idle_max_ma: float
+    rx_max_vpp: float
+    rx_target_vpp: tuple[float, float]
+    rx_r2_ohm: float
+    r_sense_ohm: float
+
+    @model_validator(mode="after")
+    def _limits(self) -> MockupReaderCfg:
+        if not self.i_tvdd_accept_ma < self.i_tvdd_max_ma:
+            raise ValueError("acceptance current must sit below the datasheet limit")
+        if self.i_idle_max_ma < self.i_idle_ma:
+            raise ValueError("maximum idle current below the typical one")
+        if not 0.0 < self.area_mm2[0] <= self.area_mm2[1]:
+            raise ValueError("reader area must be positive, smallest first")
+        lo, hi = self.rx_target_vpp
+        if not 0.0 < lo < hi < self.rx_max_vpp:
+            raise ValueError("RX target must sit inside the RX input limit")
+        return self
+
+
+class MockupMatchingCfg(_Model):
+    z_target_ohm: float
+    q_loaded: float
+    l0_nH: float
+    c0_pF: float
+    l0_q: float
+    cap_esr_ohm: float
+    cap_series: str
+    cap_tol_pct: float
+    rq_series: str
+    rx_coupling_nF: float
+    loop_lead_mm: float
+    tune_tag: str
+    gamma_max: float
+
+
+class MockupHallCfg(_Model):
+    sensor: str
+    alternate: str
+    cluster_square: str
+    cluster_offset_ratio: float
+    filter_r_ohm: float
+    filter_c_nF: float
+    decoupling_nF: float
+    land_mm: float
+    settle_lsb: float
+    trio_pitch_mm: float
+
+
+class MockupMuxChannelsCfg(_Model):
+    centre: tuple[int, ...]
+    cluster: tuple[int, ...]
+    ground: int
+    rail_half: int
+    led_step: int
+    extension: tuple[int, ...]
+
+    def all_channels(self) -> list[int]:
+        fixed = [self.ground, self.rail_half, self.led_step]
+        return [*self.centre, *self.cluster, *fixed, *self.extension]
+
+
+class MockupEsp32Cfg(_Model):
+    module: str
+    lcsc: str
+    module_gpios: tuple[int, ...]
+    adc1_gpios: tuple[int, ...]
+    strapping_gpios: tuple[int, ...]
+    usb_gpios: tuple[int, ...]
+    psram_gpios: tuple[int, ...]
+    analog_signals: tuple[str, ...]
+    usb_signals: tuple[str, ...]
+    pins: dict[str, int]
+
+
+class MockupRegulatorCfg(_Model):
+    part: str
+    lcsc: str
+    v_out: float
+    i_max_a: float
+    dropout_v: float
+    i_ground_ma: float
+
+
+class HallRfidPowerCfg(_Model):
+    """The 3.3 V rail of the Hall plus RFID board: its input, the module
+    current and the linear regulator with its thermal path."""
+
+    v_in: tuple[float, float]
+    v_in_min: float
+    esp32_ma: float
+    regulator: MockupRegulatorCfg
+    theta_ja_c_per_w: float
+    t_junction_max_c: float
+    t_ambient_c: float
+
+    @model_validator(mode="after")
+    def _headroom(self) -> HallRfidPowerCfg:
+        lo, hi = self.v_in
+        if not self.regulator.v_out < self.v_in_min <= lo <= hi:
+            raise ValueError("regulator input must sit above its output: minimum, nominal, maximum")
+        if not self.t_ambient_c < self.t_junction_max_c:
+            raise ValueError("ambient above the junction limit")
+        return self
+
+
+class TagChipCfg(_Model):
+    part: str
+    mpn: str
+    lcsc: str
+    c_in_pF: float
+
+
+class TagChipAlternateCfg(_Model):
+    mpn: str
+    lcsc: str
+
+
+class MockupTagsCfg(_Model):
+    sizes: dict[str, PieceType]
+    wall_mm: float
+    fit_mm: float
+    edge_mm: float
+    board_mm: float
+    layers: int
+    track_options_mm: tuple[float, ...]
+    opening_min_ratio: float
+    f_self_mhz: tuple[float, float]
+    chip: TagChipCfg
+    chip_alternate: TagChipAlternateCfg
+    chip_r_ohm: float
+    ferrite_chi: float
+    chip_height_mm: float
+    tape_mm: float
+    trims_pF: dict[str, tuple[float, ...]]
+    activation_margin_min: float
+    per_panel: int
+    murata_per_panel: int
+
+    @model_validator(mode="after")
+    def _consistent(self) -> MockupTagsCfg:
+        if set(self.trims_pF) != set(self.sizes):
+            raise ValueError("every tag size needs its list of trims")
+        lo, hi = self.f_self_mhz
+        if not 0.0 < lo < hi:
+            raise ValueError("tag tuning window must be increasing")
+        if not self.track_options_mm or any(w <= 0.0 for w in self.track_options_mm):
+            raise ValueError("name at least one positive tag track width")
+        if not 0.0 <= self.opening_min_ratio < 1.0:
+            raise ValueError("tag opening ratio must be within [0, 1)")
+        return self
+
+
+class MockupPickupCfg(_Model):
+    """The field tag of the tag panel: a small untuned coil and a detector."""
+
+    d_mm: float
+    turns: int
+    layers: int
+    track_mm: float
+
+    @model_validator(mode="after")
+    def _sane(self) -> MockupPickupCfg:
+        if self.layers < 1 or self.turns < self.layers or self.turns % self.layers:
+            raise ValueError("pickup turns must spread evenly over its layers")
+        if not 0.0 < 2.0 * (2 * self.turns // self.layers - 1) * self.track_mm < self.d_mm:
+            raise ValueError("pickup turns do not fit its diameter")
+        return self
+
+
+class MockupMagnetsCfg(_Model):
+    material: str
+    diameters_mm: tuple[float, ...]
+    thickness_mm: float
+
+
+class MockupPrintsCfg(_Model):
+    pieces: dict[PieceType, int]
+    spare_pieces: int
+    shims_mm: tuple[float, ...]
+    shim_side_mm: float
+    lift_max_mm: float
+    lift_step_mm: float
+    offset_max_mm: float
+    offset_step_mm: float
+    eject_hole_mm: float
+
+
+class MockupQuantitiesCfg(_Model):
+    boards: int
+    boards_assembled: int
+    tag_panels: int
+    tag_panels_assembled: int
+
+
+class MockupCriteriaCfg(_Model):
+    """Bench numbers and acceptance of M12 to M14 that no other key holds
+    (measurements/protocol.md); measurements/analysis.py reads them."""
+
+    bringup_supply_limit_ma: tuple[float, float]
+    nxp_version_reg: tuple[int, ...]
+    confidence: float
+    hall_samples: int
+    scale_factor_range: tuple[float, float]
+    residual_max_pct: float
+    radius_resolution_mm: float
+    neighbor_field_tol_mT: float
+    power_on_sweep_factor: float
+    path_settle_us: float
+    path_offset_max_lsb: float
+    loop_l_tol_pct: float
+    read_trials: int
+    read_trials_confirm: int
+    read_target_rate: float
+    tx_pullup_ohm: float
+    mux_emulation_rq_ohm: float
+    mux_emulation_c_pF: float
+    mux_emulation_i_tvdd_max_ma: float
+    read_time_max_ms: float
+    move_time_max_ms: float
+    tag_drift_max_pct: float
+    disturber_distances_mm: tuple[float, ...]
+
+    @model_validator(mode="after")
+    def _sane(self) -> MockupCriteriaCfg:
+        lo, hi = self.scale_factor_range
+        if not 0.0 < lo < 1.0 < hi:
+            raise ValueError("the scale factor window must bracket 1")
+        if not 0.0 < self.confidence < 1.0 or not 0.0 < self.read_target_rate <= 1.0:
+            raise ValueError("confidence and read target are fractions")
+        if not 0 < self.read_trials <= self.read_trials_confirm:
+            raise ValueError("a confirmation series is at least a plain one")
+        d = self.disturber_distances_mm
+        if not d or d[0] <= 0.0 or any(b <= a for a, b in zip(d, d[1:], strict=False)):
+            raise ValueError("disturber distances must be positive and increasing")
+        if self.read_time_max_ms > self.move_time_max_ms:
+            raise ValueError("a move includes at least one square read")
+        return self
+
+
+class HallRfidMockupCfg(_Model):
+    """The Hall plus RFID test board of note 25: 2 x 2 squares, loops by
+    column, readers by row."""
+
+    columns: tuple[str, ...]
+    rows: tuple[int, ...]
+    board: MockupBoardOutlineCfg
+    ground_keepout_mm: float
+    ground_keepout_min_mm: float
+    loops: dict[str, NfcLoopCfg]
+    loop_by_column: dict[str, str]
+    reader: MockupReaderCfg
+    matching: MockupMatchingCfg
+    hall: MockupHallCfg
+    mux_channels: MockupMuxChannelsCfg
+    esp32: MockupEsp32Cfg
+    power: HallRfidPowerCfg
+    play_area_heights_mm: dict[str, float]
+    tags: MockupTagsCfg
+    pickup: MockupPickupCfg
+    magnets: MockupMagnetsCfg
+    prints: MockupPrintsCfg
+    quantities: MockupQuantitiesCfg
+    criteria: MockupCriteriaCfg
+
+    @model_validator(mode="after")
+    def _references(self) -> HallRfidMockupCfg:
+        if set(self.loop_by_column) != set(self.columns):
+            raise ValueError("every column needs a loop")
+        if not set(self.loop_by_column.values()) <= set(self.loops):
+            raise ValueError("loop_by_column names a loop that is not defined")
+        if set(self.reader.by_row) != set(self.rows):
+            raise ValueError("every row needs a reader part")
+        if not 0.0 < self.ground_keepout_min_mm <= self.ground_keepout_mm:
+            raise ValueError("the reduced ground keepout must not exceed the nominal one")
+        q = self.quantities
+        if q.boards_assembled > q.boards or q.tag_panels_assembled > q.tag_panels:
+            raise ValueError("more assembled than fabricated")
+        return self
+
+    def squares(self) -> list[str]:
+        """Square names, row by row from row 1: A1, B1, A2, B2."""
+        return [f"{c}{r}" for r in self.rows for c in self.columns]
+
+    def loop_of(self, square: str) -> NfcLoopCfg:
+        return self.loops[self.loop_by_column[square[0]]]
+
+
+class HallRfidCfg(_Model):
+    """The Hall plus RFID alternative of note 24: numbers only, no verdict."""
+
+    sensors: tuple[HallSensorCfg, ...]
+    layout: HallLayoutCfg
+    presence: HallPresenceCfg
+    color_by_polarity: bool
+    size_coding: HallSizeCodingCfg
+    mux: HallMuxCfg
+    power_gating: HallGatingCfg
+    esp32: HallEsp32Cfg
+    nfc: NfcCfg
+    mockup: HallRfidMockupCfg
+
+    @model_validator(mode="after")
+    def _at_least_one_sensor(self) -> HallRfidCfg:
+        if not self.sensors:
+            raise ValueError("name at least one Hall sensor candidate")
+        parts = {s.part for s in self.sensors}
+        if not {self.mockup.hall.sensor, self.mockup.hall.alternate} <= parts:
+            raise ValueError("the mockup sensor and its alternate must be listed in sensors")
+        return self
+
+    def sensor(self, part: str) -> HallSensorCfg:
+        """The sensor of that part name."""
+        for s in self.sensors:
+            if s.part == part:
+                return s
+        raise KeyError(part)
+
+
 class BoardConfig(_Model):
     schema_version: int
     pitch: PitchCfg
@@ -630,6 +1151,8 @@ class BoardConfig(_Model):
     plateau: PlateauCfg
     clock: ClockCfg
     cross_loops: CrossLoopsCfg
+    serie: SerieCfg
+    hall_rfid: HallRfidCfg
 
     @model_validator(mode="after")
     def _cross_loops_match_the_board(self) -> BoardConfig:

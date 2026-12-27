@@ -22,6 +22,10 @@ pas.
   comme référence de la chaîne analogique) : la
   [fiche d'approvisionnement](bom-maquette.md) et le
   [README de la carte analogique](../hardware/mockup-2x2/analog-board/README.md).
+- **Le pilote simple** (07/10/2026) : une carte bobines passive
+  100 x 100 et un shield soudé à la main, la
+  [fiche du pilote](bom-pilote.md) dit ce qu'il réunit, ses trois
+  options de shield et ce qu'il coûte.
 - **Comprendre la mesure** :
   [principe](notes/01-principe-de-mesure.md), ADR
   [0001](adr/0001-lc-resonators-for-piece-identification.md) et
@@ -45,6 +49,24 @@ pas.
   commise sur les cartes, ce qui l'a révélée, sa cause, sa correction
   et le contrôle automatique qui la rattrape désormais. À lire avant
   de toucher à un générateur ou de commander.
+- **Évaluer l'alternative Hall + RFID** (un capteur Hall par case, une
+  étiquette NFC par pièce) comme remplacement ou comme étape
+  intermédiaire avant la chaîne LC : la
+  [note 24](notes/24-hall-et-rfid.md), chiffres du champ de l'aimant de
+  pièce au capteur, seuils, courant, cadence, bilan NFC et verdict du
+  multiplexeur, avec le scanner Hall prototypé dans
+  [`firmware/esp32/hallscan`](../firmware/esp32/hallscan/README.md) ;
+  son coût ligne à ligne (capteurs, cartes, ESP32, variante RFID) vient
+  de [`prix-hall.csv`](prix-hall.csv) et se lit dans la page
+  [Hall + RFID](pages/hall-rfid.html), lecture « Implémentation ».
+- **Commander la maquette Hall + RFID** (2 x 2 cases, un lecteur NFC
+  et un capteur Hall par case, étiquettes à la taille du pion, tout
+  chez JLCPCB sauf les aimants) : la
+  [note 25](notes/25-maquette-hall-rfid.md), plan validé et modèle
+  écrit (lot 2), avec les
+  questions que la maquette tranche, les corrections apportées à la
+  note 24, la carte, la nomenclature, la commande, le coût, les lots et
+  les décisions.
 - **Baisser le coût des cartes** : la [note 16](notes/16-cout-des-cartes.md),
   état de la réflexion sur le quadrant et le format 100 x 100, avec
   les décisions à prendre avant tout devis.
@@ -82,7 +104,8 @@ pas.
   note, schémas embarqués et lisibles hors du dépôt :
   [le facteur Q](pages/facteur-q.html),
   [le cerveau et le banc](pages/cerveau-banc.html),
-  [monter le banc](pages/tuto-banc.html). Elles sont générées par
+  [monter le banc](pages/tuto-banc.html), et la note 24 en trois
+  lectures, [Hall + RFID](pages/hall-rfid.html). Elles sont générées par
   `python -m docfig pages`, des mêmes fonctions et du même yaml que les
   notes, donc jamais désynchronisées d'elles.
 - **Modifier une carte** :
@@ -104,7 +127,7 @@ pas.
 | Chemin | Contenu |
 |---|---|
 | `config/board.yaml` | source unique de toutes les valeurs |
-| `chessboard_calc/` | calculs (fréquences, couloir, bobines, couplage, énergie) et CLI de rapport |
+| `chessboard_calc/` | calculs (fréquences, couloir, bobines, couplage, énergie, couche Hall et NFC de la note 24) et CLI de rapport |
 | `tools/coilgen/` | générateur complet de la carte bobines (spirales, LED, joint) |
 | `tools/analoggen/` | générateur complet de la carte analogique (schéma, PCB routé, BOM, SPICE) |
 | `tools/quadgen/` | générateur du quadrant 4 x 4 : spirales, échappées, LED, frontal complet (schéma, placement, routage) |
@@ -116,7 +139,7 @@ pas.
 | `hardware/bench/` | carte de banc, shield Nucleo-64 qui alimente et relie le quadrant 2 x 2 (note 19) |
 | `hardware/mockup-2x2/` | artefacts générés : KiCad, gerbers, BOM JLC, guides |
 | `firmware/board/` | firmware du cerveau (STM32G474, quatre quadrants, 128 LED) en CMSIS nu |
-| `firmware/esp32/` | pont radio du cerveau et horloge (ESP-IDF, NimBLE), logique d'horloge testée sur PC |
+| `firmware/esp32/` | pont radio du cerveau, horloge (ESP-IDF, NimBLE) et scanner Hall de la note 24 ; logique d'horloge et scanner testés sur PC |
 | `firmware/mockup/` | firmware de la maquette Nucleo, référence |
 | `mechanical/` | CadQuery : plateau 8 x 8 (module, bases, ailes), horloge, pucks, gabarits ; rendus et vue interactive |
 | `measurements/` | protocole M1 à M11, gabarits CSV, analyse |
@@ -153,6 +176,8 @@ pas.
 | [21](notes/21-routage-et-regles-de-l-art.md) | Le routage devant les règles du métier : conforme, écarts assumés, corrections |
 | [22](notes/22-erreurs-de-conception.md) | Erreurs de conception des cartes, et le contrôle qui empêche chacune de revenir |
 | [23](notes/23-commande-jlcpcb.md) | Commander chez JLCPCB : ce qui part, les options, ce qui manque pour l'assemblage |
+| [24](notes/24-hall-et-rfid.md) | Hall + RFID : évaluation comme alternative ou étape intermédiaire, scanner Hall prototypé |
+| [25](notes/25-maquette-hall-rfid.md) | Maquette Hall + RFID : le plan pour tout commander chez JLCPCB (validé, lot 2 fait) |
 
 Décisions formelles : [index des ADR](adr/README.md). Conventions de
 contribution : `CLAUDE.md` à la racine (langue, typographie, source

@@ -434,6 +434,26 @@ quatre commandes.
   les cellules lointaines (un à deux jours, sans certitude), bande de
   24 mm, six couches, ou cellule allégée.
 
+## 07/10/2026, le pilote simple : la carte bobines passive
+
+- Demande : un pilote au minimum de composants, dans le palier
+  100 x 100, une seule carte à concevoir, le traitement sur un shield
+  soudé à la main à côté de la Nucleo. C'est la maquette de l'ADR 0008
+  sans ses LED : la carte bobines de `coilgen` redevient la carte à
+  commander.
+- Sans les LED, les 251 violations de la carte tombent à seize, toutes
+  dues à la bande de masse du connecteur qui passait sur ses pastilles.
+  Bande déplacée au bord, repère `J1` rentré, sérigraphie rognée :
+  DRC KiCad zéro, zéro liaison ouverte, gerbers et empreinte commités.
+  L'interrupteur est dans le yaml (`leds.fitted`), la variante éclairée
+  reste disponible et non vérifiée.
+- [Fiche du pilote](../bom-pilote.md) : 130 à 195 EUR TTC tout
+  compris avec la carte analogique existante soudée à la main (buck et
+  isolateur non montés), contre 220 à 283 pour le quadrant 2 x 2 avec
+  son frontal embarqué. Le modèle prédit 0,12 à 0,74 V crête sur la
+  spirale : la chaîne de gain de l'ADR 0008 saturerait, à mesurer à
+  l'oscilloscope avant de souder le shield.
+
 ## Où en est la ligne de temps
 
 Phase 0 faite ; la phase 1 (maquette) est conçue mais ne sera pas
@@ -441,3 +461,74 @@ construite : le plateau 8 x 8 est engagé directement (ADR 0010), avec
 son module plateau, ses bases et son horloge modélisés. Suivent le
 générateur de quadrant, le cerveau, l'horloge, puis les mesures.
 Voir [l'état](07-etat-et-reste-a-faire.md).
+
+## 07/10/2026, l'alternative Hall + RFID évaluée
+
+- Un brief extérieur propose un capteur Hall par case (64 capteurs par
+  quatre CD74HC4067 sur l'ADC d'un ESP32) et une couche RFID pour
+  l'identité. Évaluation chiffrée dans la
+  [note 24](24-hall-et-rfid.md) : champ exact du disque de ferrite au
+  capteur (`chessboard_calc.hall`), présence robuste (pion à 21 mT à
+  l'entrefer maximal, roi soulevé de 15 mm à 3,8 mT, diaphonie
+  -24,7 dB), pas d'identité par l'amplitude avec les aimants du projet
+  (un seul groupe ; trois à six avec aimants codés), 147 mA en
+  continu ramenés à 37 mA par rangées, 1,7 ms par plateau. Côté NFC
+  (`chessboard_calc.nfc`), le bilan de liaison tient (3,2 fois le
+  minimum ISO) mais le mux analogique laisse un Q de 0,27 et détune de
+  12 % : l'ADR 0001 est confirmée par le calcul.
+- Verdict : pas une alternative au LC pour l'identité, mais la bonne
+  étape intermédiaire (nappe Hall deux couches, pièces inchangées) et
+  une couche de présence à garder. Prototype : section `hall_rfid` du
+  yaml, modules, rapport, tests, et le scanner `firmware/esp32/hallscan`
+  (logique testée en CI, en-tête généré du yaml). Les décisions restent
+  à prendre (section 7 de la note).
+
+## 11/10/2026, le plan de la maquette Hall + RFID
+
+- La note 24 est fusionnée dans `main`. Le plan de la maquette qui
+  vérifie ses calculs sur du cuivre est la
+  [note 25](25-maquette-hall-rfid.md) : une carte de 2 x 2 cases (une
+  boucle NFC, un lecteur MFRC522 et un capteur Hall par case, l'ESP32-S3
+  sur la carte), une planche d'étiquettes à la taille du pion, des
+  pièces et des gabarits imprimés, le tout commandé chez JLCPCB sauf
+  les aimants, pour 265 à 420 EUR TTC estimés.
+- La préparation corrige onze points de la note 24, dont trois qui
+  changent la suite : l'étiquette de 25 mm ne tient dans aucune base ;
+  un capteur Hall central ne voit un pion qu'à 6,6 mm du centre de sa
+  case, ce qui suspend la nappe 4 x 4 à la mesure M12b ;
+  `nfc.antenna` sous-estime l'inductance des boucles d'environ 7 %, ce
+  qui aurait poussé les lecteurs au-delà de leur courant maximal.
+- Rien n'est généré ni commandé : quatorze décisions attendent
+  (paragraphe 11 de la note 25), puis le lot 2 (modèle).
+
+## 12/10/2026, le modèle de la maquette Hall + RFID (lot 2)
+
+- Les quatorze décisions de la note 25 sont prises selon leur
+  recommandation. Le lot 2 porte la maquette dans le yaml
+  (`hall_rfid.mockup`) et dans `chessboard_calc` : disposition et
+  gardes de la carte (`hallrfid_mockup`), couverture Hall hors centre
+  (`hall.offset_coverage`), modèle par filaments (`filament.py`),
+  réseau d'adaptation, étiquettes, activation, relais par les boucles
+  voisines et effet du métal (`nfc.py`), section du rapport ; le
+  protocole de mesure gagne la mise en route et M12 à M14, avec leurs
+  gabarits, leurs critères dans le yaml et leurs fonctions d'analyse.
+- `nfc.antenna` est corrigée (une boucle de 0,34 µH et non 0,32), les
+  valeurs du DRV5053OA aussi ; la note 24 porte un erratum et sa page
+  est régénérée.
+- Le modèle change plusieurs choses du plan : l'amas Hall de A1 passe
+  de 0,12 p à 0,10 p (il couvre ±9,3 mm au lieu de ±8,8, et tient les
+  8 mm de D14 au pas de 40) ; au champ de service, obtenu en relevant
+  la résistance de sortie de l'émetteur, l'étiquette P nue n'a qu'une
+  marge d'activation de 1,3 à 1,4, P + 15 pF de 2,1 à 2,2, P + 22 pF de
+  2,4 à 3,2 ; une variante G + 10 pF s'ajoute ; à pleine conductance,
+  seule P nue garde le courant TVDD sous la limite. Il signale aussi
+  que les lecteurs de A1 et A2 partagent un couloir de 475 mm² libres,
+  à trancher au lot 5.
+- Une relecture contradictoire en trois volets (physique RF, carte et
+  chaîne Hall, documentation et protocole) a corrigé le modèle de
+  service, ajouté des gardes et fait attendre au micrologiciel la mise
+  sous tension maximale des capteurs (50 µs). Deux décisions s'ouvrent
+  (note 25, paragraphe 11) : D15, le diviseur de réception, que le
+  niveau à `RX` en service (0,5 à 1 V crête à crête) met en cause ;
+  D16, la variante p = 40, où la boucle L60x3 n'atteint la marge de Q5
+  avec aucune étiquette.
